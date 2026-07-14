@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 FIFA World Cup — 美加墨世界杯主题官网</title>
+<script src="https://cdn.tailwindcss.com">
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  /* ==============================
+     Design Token System
+     ============================== */
+  :root {
+    --wc-dark:      #080c18;
+    --wc-dark-alt:  #0c1020;
+    --wc-gold:      #d4a843;
+    --wc-gold-soft: #c99a3a;
+    --wc-gold-dim:  #8b6b28;
+    --wc-gold-light:#f0d68a;
+    --wc-blue:      #1a2a6c;
+    --wc-red:       #b22234;
+    --wc-green:     #006847;
+    --wc-surface:   rgba(255,255,255,0.04);
+    --wc-border:    rgba(255,255,255,0.07);
+    --wc-text-dim:  rgba(255,255,255,0.40);
+    --wc-text-mid:  rgba(255,255,255,0.65);
+    --wc-gradient:  linear-gradient(135deg, #1a2a6c 0%, #b22234 50%, #006847 100%);
+    --wc-glow:      0 0 40px rgba(212,168,67,0.15);
+    --wc-radius:    20px;
+    --wc-radius-sm: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--wc-dark);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #080c18; }
+  ::-webkit-scrollbar-thumb { background: var(--wc-gold-dim); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--wc-gold); }
+
+  /* ==============================
+     Grain Texture Overlay
+     ============================== */
+  .grain-overlay {
+    pointer-events: none;
+    position: fixed; inset: 0;
+    z-index: 9999;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  /* ==============================
+     "26" watermark motif
+     ============================== */
+  .watermark-26 {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-style: italic;
+    color: rgba(255,255,255,0.025);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+    z-index: 0;
+  }
+  .watermark-26.tl { top: 0; left: -2rem; font-size: clamp(12rem, 25vw, 30rem); }
+  .watermark-26.br { bottom: -2rem; right: -2rem; font-size: clamp(10rem, 20vw, 24rem); }
+
+  /* ==============================
+     Navigation
+     ============================== */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.25rem 0;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .navbar.scrolled {
+    background: rgba(8, 12, 24, 0.88);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    padding: 0.6rem 0;
+    box-shadow:
+      0 4px 30px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(212,168,67,0.12);
+  }
+  .nav-link {
+    position: relative;
+    font-weight: 450;
+    font-size: 0.88rem;
+    letter-spacing: 0.8px;
+    color: rgba(255,255,255,0.7);
+    transition: color 0.35s ease;
+    cursor: pointer;
+    text-decoration: none;
+    padding: 0.25rem 0;
+  }
+  .nav-link:hover, .nav-link.active { color: var(--wc-gold); }
+  .nav-link::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 2px;
+    background: var(--wc-gold);
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 1px;
+  }
+  .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+  /* ==============================
+     Hero
+     ============================== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('images/hero-stadium.jpg') center 30% / cover no-repeat;
+    will-change: transform;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(8,12,24,0.20) 0%, rgba(8,12,24,0.88) 100%),
+      linear-gradient(135deg, rgba(26,42,108,0.35) 0%, rgba(178,34,52,0.20) 50%, rgba(0,104,71,0.25) 100%);
+  }
+  /* particles */
+  .hero-particles { position: absolute; inset: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--wc-gold);
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    8%   { opacity: 0.7; }
+    85%  { opacity: 0.5; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  .hero-content { position: relative; z-index: 10; text-align: center; padding: 2rem; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 1.5rem;
+    border: 1px solid rgba(212,168,67,0.25);
+    border-radius: 50px;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--wc-gold);
+    background: rgba(212,168,67,0.06);
+    backdrop-filter: blur(12px);
+    margin-bottom: 2.25rem;
+    animation: fadeInDown 0.8s ease;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    font-weight: 900;
+    line-height: 1.0;
+    margin-bottom: 0.25rem;
+    background: linear-gradient(135deg, #fefefe 0%, var(--wc-gold-light) 30%, var(--wc-gold) 60%, #fefefe 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeInUp 0.9s ease 0.15s both, shimmer 6s ease-in-out infinite alternate 1s;
+    filter: drop-shadow(0 0 60px rgba(212,168,67,0.25));
+  }
+  @keyframes shimmer {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 12px;
+    text-transform: uppercase;
+    font-weight: 300;
+    animation: fadeInUp 0.9s ease 0.35s both;
+  }
+  .hero-date {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 3px;
+    font-weight: 400;
+    animation: fadeInUp 0.9s ease 0.5s both;
+  }
+  .hero-cta {
+    display: inline-block;
+    margin-top: 2.75rem;
+    padding: 1rem 3.25rem;
+    border: 1.5px solid var(--wc-gold);
+    border-radius: 50px;
+    color: #fff;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 1.5px;
+    background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.02));
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeInUp 0.9s ease 0.65s both;
+    text-decoration: none;
+  }
+  .hero-cta:hover {
+    background: var(--wc-gold);
+    color: var(--wc-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px rgba(212,168,67,0.25);
+  }
+
+  @keyframes fadeInUp   { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* scroll indicator */
+  .scroll-indicator { position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%); z-index: 10; text-align: center; animation: bounce 2.4s ease-in-out infinite; }
+  .scroll-indicator-inner { width: 22px; height: 36px; border: 2px solid rgba(255,255,255,0.20); border-radius: 11px; margin: 0 auto; position: relative; }
+  .scroll-indicator-dot { width: 3px; height: 9px; background: var(--wc-gold); border-radius: 2px; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); animation: scrollWheel 1.8s ease-in-out infinite; }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+  @keyframes scrollWheel { 0% { opacity: 1; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(14px); } }
+
+  /* ==============================
+     Section Common
+     ============================== */
+  .section {
+    padding: 7rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--wc-gold);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+  }
+  .section-desc {
+    font-size: 1.05rem;
+    color: var(--wc-text-mid);
+    max-width: 660px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.85;
+    font-weight: 400;
+  }
+
+  /* section separator */
+  .section-sep {
+    position: absolute; top: -2px; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(212,168,67,0.15) 30%, rgba(212,168,67,0.25) 50%, rgba(212,168,67,0.15) 70%, transparent 100%);
+  }
+
+  /* ==============================
+     Stat Cards
+     ============================== */
+  .intro-section { background: linear-gradient(180deg, var(--wc-dark) 0%, #0e1530 50%, var(--wc-dark) 100%); }
+  .stat-card {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(8px);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--wc-gradient);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(212,168,67,0.20);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5), var(--wc-glow);
+    background: rgba(255,255,255,0.06);
+  }
+  .stat-number {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 3.25rem;
+    font-weight: 700;
+    background: var(--wc-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .stat-label { margin-top: 0.75rem; color: rgba(255,255,255,0.65); font-size: 0.9rem; font-weight: 500; }
+
+  /* ==============================
+     Milestone Cards
+     ============================== */
+  .milestone-card {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius-sm);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    transition: all 0.4s ease;
+  }
+  .milestone-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212,168,67,0.18);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .milestone-card .icon { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
+  .milestone-card .title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; }
+  .milestone-card .desc { color: var(--wc-text-dim); font-size: 0.82rem; line-height: 1.5; }
+
+  /* ==============================
+     Host Cities
+     ============================== */
+  .host-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .host-card {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+    transition: all 0.45s ease;
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+  }
+  .host-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212,168,67,0.18);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .host-card.usa   { border-left: 3px solid #3b82f6; }
+  .host-card.mexico{ border-left: 3px solid #22c55e; }
+  .host-card.canada{ border-left: 3px solid #ef4444; }
+  .host-card .country-badge {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px;
+    font-weight: 600; margin-bottom: 0.5rem;
+  }
+  .host-card .city-list {
+    font-weight: 600; font-size: 1rem; line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+  }
+  .host-card .stadium-list {
+    color: var(--wc-text-dim); font-size: 0.82rem; line-height: 1.5;
+    margin-top: 0.25rem;
+  }
+
+  /* ==============================
+     Bracket
+     ============================== */
+  .bracket-section {
+    background: linear-gradient(180deg, var(--wc-dark) 0%, #0c0c0c 50%, var(--wc-dark) 100%);
+  }
+  .bracket-match {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius-sm);
+    padding: 1rem 1.5rem;
+    min-width: 240px;
+    transition: all 0.4s ease;
+  }
+  .bracket-match:hover {
+    border-color: rgba(212,168,67,0.20);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+    background: rgba(255,255,255,0.05);
+  }
+  .bracket-match .round-label {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2.5px;
+    color: var(--wc-gold); margin-bottom: 0.6rem; font-weight: 600; opacity: 0.8;
+    text-align: left;
+  }
+  .team-row {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.35rem 0;
+    font-weight: 450; font-size: 0.9rem;
+  }
+  .team-row .flag { font-size: 1.2rem; line-height: 1; }
+  .team-row .score {
+    margin-left: auto; font-weight: 700; font-size: 1rem;
+    color: var(--wc-gold); font-family: 'Space Grotesk', monospace;
+  }
+  .bracket-vs {
+    color: rgba(255,255,255,0.12);
+    font-size: 0.85rem; font-weight: 600; letter-spacing: 2px;
+    display: flex; align-items: center; padding: 0 0.25rem;
+  }
+
+  /* ==============================
+     Team Cards
+     ============================== */
+  .teams-section { background: linear-gradient(135deg, var(--wc-dark) 0%, #0e1530 100%); }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.75rem;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  .team-card {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .team-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(212,168,67,0.04) 100%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .team-card:hover::before { opacity: 1; }
+  .team-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(212,168,67,0.20);
+    box-shadow: 0 32px 72px rgba(0,0,0,0.5), var(--wc-glow);
+    background: rgba(255,255,255,0.055);
+  }
+  .team-card .team-flag {
+    font-size: 3.25rem; display: block; margin-bottom: 0.75rem;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+  .team-card:hover .team-flag { transform: scale(1.15) rotate(-4deg); }
+  .team-card .team-name { font-weight: 700; font-size: 1.25rem; margin-bottom: 0.2rem; }
+  .team-card .team-sub  { font-size: 0.82rem; color: var(--wc-text-dim); }
+  .team-card .team-stat {
+    margin-top: 0.75rem; padding-top: 0.75rem;
+    border-top: 1px solid var(--wc-border);
+    font-size: 0.82rem; color: var(--wc-text-mid); line-height: 1.6;
+  }
+  .team-card .team-stat strong { color: var(--wc-gold); font-weight: 600; }
+
+  /* ==============================
+     Prediction
+     ============================== */
+  .prediction-section { background: linear-gradient(180deg, var(--wc-dark) 0%, #0e1530 50%, var(--wc-dark) 100%); }
+  .prediction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.85rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .prediction-card {
+    background: var(--wc-surface);
+    border: 1.5px solid var(--wc-border);
+    border-radius: 14px;
+    padding: 1.25rem 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .prediction-card:hover {
+    border-color: rgba(212,168,67,0.25);
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(212,168,67,0.10);
+    background: rgba(255,255,255,0.055);
+  }
+  .prediction-card .flag-icon { font-size: 2.25rem; display: block; margin-bottom: 0.3rem; }
+  .prediction-card .team-name { font-weight: 600; font-size: 0.85rem; }
+  .prediction-card .odds {
+    font-size: 0.75rem; color: var(--wc-gold); margin-top: 0.2rem;
+    font-weight: 500; font-family: 'Space Grotesk', monospace;
+  }
+  .prediction-card.selected {
+    border-color: var(--wc-gold);
+    background: rgba(212,168,67,0.08);
+    box-shadow: 0 0 40px rgba(212,168,67,0.12), inset 0 0 20px rgba(212,168,67,0.04);
+    transform: translateY(-6px);
+  }
+  .prediction-card.selected::after {
+    content: '🏆';
+    position: absolute; top: -8px; right: -6px;
+    font-size: 1rem;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  }
+
+  /* ==============================
+     Star Players
+     ============================== */
+  .stars-section { background: linear-gradient(180deg, var(--wc-dark) 0%, #0c0c0c 50%, var(--wc-dark) 100%); }
+  .stars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.75rem;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  .star-card {
+    background: var(--wc-surface);
+    border: 1px solid var(--wc-border);
+    border-radius: var(--wc-radius);
+    padding: 2rem;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    text-align: left;
+    overflow: hidden;
+  }
+  .star-card::after {
+    content: '';
+    position: absolute; top: -60%; right: -60%;
+    width: 120%; height: 120%;
+    background: radial-gradient(circle, rgba(212,168,67,0.04) 0%, transparent 70%);
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .star-card:hover::after { transform: scale(1.6); }
+  .star-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(212,168,67,0.18);
+    box-shadow: 0 24px 56px rgba(0,0,0,0.5), var(--wc-glow);
+  }
+  .star-card .star-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.25rem; margin-bottom: 0.75rem;
+    position: relative; z-index: 1;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .star-card .star-name   { font-weight: 700; font-size: 1.2rem; position: relative; z-index: 1; }
+  .star-card .star-team   { color: var(--wc-gold); font-size: 0.85rem; font-weight: 500; position: relative; z-index: 1; }
+  .star-card .star-stats  { margin-top: 0.75rem; display: flex; gap: 0.75rem; position: relative; z-index: 1; }
+  .star-card .star-stat   { flex: 1; background: rgba(255,255,255,0.04); border-radius: 10px; padding: 0.6rem; text-align: center; }
+  .star-card .star-stat .val { font-weight: 700; font-size: 1.05rem; color: var(--wc-gold); font-family: 'Space Grotesk', monospace; }
+  .star-card .star-stat .lbl { font-size: 0.65rem; color: var(--wc-text-dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.15rem; }
+  .star-card .star-footnote { margin-top: 0.75rem; font-size: 0.78rem; color: var(--wc-text-dim); position: relative; z-index: 1; line-height: 1.4; }
+
+  /* ==============================
+     Carousel
+     ============================== */
+  .carousel-section { background: var(--wc-dark); }
+  .carousel-wrap {
+    max-width: 1000px; margin: 0 auto;
+    position: relative; border-radius: var(--wc-radius);
+    overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+  .carousel-track { display: flex; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+  .carousel-slide { min-width: 100%; position: relative; }
+  .carousel-slide img { width: 100%; height: 500px; object-fit: cover; display: block; }
+  .carousel-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 3rem 2rem 1.5rem;
+    background: linear-gradient(transparent, rgba(8,12,24,0.92));
+    text-align: left;
+  }
+  .carousel-caption h3 { font-size: 1.4rem; font-weight: 700; }
+  .carousel-caption p  { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 0.2rem; }
+  .carousel-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,0.06); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #fff; font-size: 1.3rem; cursor: pointer;
+    transition: all 0.35s ease; z-index: 10;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .carousel-btn:hover { background: var(--wc-gold); color: var(--wc-dark); border-color: var(--wc-gold); }
+  .carousel-prev { left: 1rem; }
+  .carousel-next { right: 1rem; }
+  .carousel-dots {
+    position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 0.5rem; z-index: 10;
+  }
+  .carousel-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); cursor: pointer;
+    transition: all 0.35s ease; border: none; padding: 0;
+  }
+  .carousel-dot.active { background: var(--wc-gold); width: 24px; border-radius: 4px; }
+
+  /* ==============================
+     Footer
+     ============================== */
+  .footer {
+    background: #060912; padding: 4rem 2rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700;
+    background: var(--wc-gradient);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .footer-text { color: var(--wc-text-dim); font-size: 0.82rem; line-height: 1.8; }
+  .footer-heading { font-size: 0.8rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem; color: var(--wc-gold); }
+
+  /* ==============================
+     Mobile Menu
+     ============================== */
+  .mobile-menu-btn {
+    display: none; background: none; border: none; color: #fff;
+    font-size: 1.5rem; cursor: pointer; padding: 0.5rem;
+    line-height: 1;
+  }
+  .mobile-menu {
+    display: none; position: fixed; inset: 0;
+    background: rgba(8,12,24,0.97); backdrop-filter: blur(24px);
+    z-index: 999; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2rem;
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  .mobile-menu.open { display: flex; opacity: 1; }
+  .mobile-menu a {
+    color: rgba(255,255,255,0.7); font-size: 1.2rem;
+    text-decoration: none; font-weight: 450; letter-spacing: 3px;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--wc-gold); }
+  .mobile-menu .close-btn {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none; color: #fff;
+    font-size: 1.75rem; cursor: pointer;
+  }
+  .mobile-menu .close-btn:hover { color: var(--wc-gold); }
+
+  /* ==============================
+     Reveal Animation
+     ============================== */
+  .reveal {
+    opacity: 0; transform: translateY(35px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, #f6d365, #d4a843, #f6d365);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* ==============================
+     Responsive
+     ============================== */
+  @media (max-width: 768px) {
+    .desktop-nav { display: none !important; }
+    .mobile-menu-btn { display: block !important; }
+    .section { padding: 4.5rem 1.25rem; }
+    .host-grid, .team-grid, .stars-grid { grid-template-columns: 1fr; }
+    .carousel-slide img { height: 280px; }
+    .bracket-match { min-width: 200px; }
+    .carousel-btn { width: 38px; height: 38px; font-size: 1rem; }
+    .stat-number { font-size: 2.5rem; }
+    .section-desc { font-size: 0.95rem; }
+    .prediction-grid { grid-template-columns: repeat(4, 1fr); }
+    .hero-title { font-size: clamp(2.8rem, 14vw, 5rem); }
+    .hero-subtitle { letter-spacing: 6px; }
+  }
+  @media (max-width: 480px) {
+    .prediction-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Grain overlay -->
+<div class="grain-overlay"></div>
+
+<!-- ===== Navigation ===== -->
+<nav class="navbar" id="navbar">
+  <div class="max-w-7xl mx-auto px-5 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span style="font-family:'Playfair Display',serif; font-weight:700; font-size:1.2rem;">
+        <span class="gold-gradient">2026</span>
+        <span style="color:rgba(255,255,255,0.5); font-weight:400; margin-left:0.2rem;">World Cup</span>
+      </span>
+    </div>
+    <div class="desktop-nav flex items-center gap-7">
+      <a class="nav-link" href="#intro">赛事简介</a>
+      <a class="nav-link" href="#cities">主办城市</a>
+      <a class="nav-link" href="#bracket">晋级图</a>
+      <a class="nav-link" href="#teams">八强巡礼</a>
+      <a class="nav-link" href="#prediction">冠军预测</a>
+      <a class="nav-link" href="#stars">球星专栏</a>
+      <a class="nav-link" href="#carousel">精彩图集</a>
+    </div>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">☰</button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="close-btn" id="mobileMenuClose" aria-label="关闭">✕</button>
+  <a href="#intro">赛事简介</a>
+  <a href="#cities">主办城市</a>
+  <a href="#bracket">晋级图</a>
+  <a href="#teams">八强巡礼</a>
+  <a href="#prediction">冠军预测</a>
+  <a href="#stars">球星专栏</a>
+  <a href="#carousel">精彩图集</a>
+</div>
+
+<!-- ===== Hero Banner ===== -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-particles" id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">🇺🇸 🇲🇽 🇨🇦 三国联合主办</div>
+    <h1 class="hero-title">2026 World Cup</h1>
+    <p class="hero-subtitle">美加墨世界杯</p>
+    <p class="hero-date">2026 · 6.11 — 7.19 · 48支球队 · 104场比赛 · 16座城市</p>
+    <a class="hero-cta" href="#intro">探索赛事 →</a>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-indicator-inner"><div class="scroll-indicator-dot"></div></div>
+  </div>
+</section>
+
+<!-- ===== Intro Section ===== -->
+<section class="section intro-section" id="intro">
+  <div class="section-sep"></div>
+  <div class="watermark-26 tl">26</div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Tournament Overview</span>
+    <h2 class="section-title reveal">2026 美加墨世界杯简介</h2>
+    <p class="section-desc reveal">
+      第23届国际足联世界杯由<strong style="color:var(--wc-gold)">美国、加拿大、墨西哥</strong>三国联合举办，
+      是历史上首次由三个国家共同主办的世界杯，也是首次扩军至<strong style="color:var(--wc-gold)">48支球队</strong>的赛事。
+      本届世界杯共进行<strong style="color:var(--wc-gold)">104场比赛</strong>，跨越16座城市，
+      决赛将于2026年7月19日在新泽西州东卢瑟福的<strong style="color:var(--wc-gold)">大都会人寿体育场</strong>上演。
+    </p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-16 reveal">
+      <div class="stat-card">
+        <div class="stat-number">48</div>
+        <div class="stat-label">参赛球队</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">104</div>
+        <div class="stat-label">总场次</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">16</div>
+        <div class="stat-label">主办城市</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">39</div>
+        <div class="stat-label">赛事天数</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto reveal">
+      <div class="milestone-card">
+        <span class="icon">🏟️</span>
+        <div class="title">开幕战</div>
+        <div class="desc">6月11日 · 墨西哥 vs 南非<br>阿兹特克体育场</div>
+      </div>
+      <div class="milestone-card">
+        <span class="icon">⚽</span>
+        <div class="title">小组赛</div>
+        <div class="desc">12组 × 4队<br>前二+八小组第三晋级</div>
+      </div>
+      <div class="milestone-card">
+        <span class="icon">🏆</span>
+        <div class="title">半决赛</div>
+        <div class="desc">7月14-15日<br>AT&T &amp; 梅赛德斯-奔驰</div>
+      </div>
+      <div class="milestone-card">
+        <span class="icon">👑</span>
+        <div class="title">决赛</div>
+        <div class="desc">7月19日<br>大都会人寿体育场</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Host Cities ===== -->
+<section class="section" id="cities" style="background:var(--wc-dark-alt);">
+  <div class="section-sep"></div>
+  <div class="watermark-26 br">26</div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Host Cities</span>
+    <h2 class="section-title reveal">16 座主办城市</h2>
+    <p class="section-desc reveal">
+      三国横跨北美大陆，从温哥华到墨西哥城，从洛杉矶到纽约，打造史上规模最大的世界杯。
+    </p>
+
+    <div class="host-grid reveal">
+      <div class="host-card usa">
+        <div class="country-badge" style="color:#3b82f6;">🇺🇸 美国 · 11座城市</div>
+        <div class="city-list">亚特兰大 · 波士顿 · 达拉斯 · 休斯顿 · 堪萨斯城 · 洛杉矶 · 迈阿密 · 纽约/新泽西 · 费城 · 旧金山 · 西雅图</div>
+        <div class="stadium-list">梅赛德斯-奔驰体育场 · 吉列体育场 · AT&T体育场 · NRG体育场 · 箭头体育场 · SoFi体育场 · 硬石体育场 · 大都会人寿体育场 · 林肯金融球场 · 李维斯体育场 · 流明体育场</div>
+      </div>
+      <div class="host-card mexico">
+        <div class="country-badge" style="color:#22c55e;">🇲🇽 墨西哥 · 3座城市</div>
+        <div class="city-list">墨西哥城 · 瓜达拉哈拉 · 蒙特雷</div>
+        <div class="stadium-list">阿兹特克体育场 · 阿克伦体育场 · BBVA体育场</div>
+      </div>
+      <div class="host-card canada">
+        <div class="country-badge" style="color:#ef4444;">🇨🇦 加拿大 · 2座城市</div>
+        <div class="city-list">多伦多 · 温哥华</div>
+        <div class="stadium-list">BMO体育场 · BC Place体育场</div>
+      </div>
+    </div>
+
+    <div class="mt-6 reveal" style="font-size:0.8rem; color:var(--wc-text-dim);">
+      ⓘ 墨西哥城阿兹特克体育场成为史上首座三次举办世界杯的场馆（1970·1986·2026）
+    </div>
+  </div>
+</section>
+
+<!-- ===== Bracket Section ===== -->
+<section class="section bracket-section" id="bracket">
+  <div class="section-sep"></div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Knockout Bracket</span>
+    <h2 class="section-title reveal">2026 世界杯晋级图</h2>
+    <p class="section-desc reveal">
+      八强全部出炉——1/4决赛即将打响，谁将挺进半决赛，向大力神杯发起冲击？
+    </p>
+
+    <div class="flex flex-wrap justify-center gap-3 md:gap-4 reveal">
+      <!-- QF 1 -->
+      <div class="bracket-match">
+        <div class="round-label">1/4决赛 · 7月10日</div>
+        <div class="team-row"><span class="flag">🇫🇷</span><span class="team-name">法国</span><span class="score">—</span></div>
+        <div class="team-row"><span class="flag">🇲🇦</span><span class="team-name">摩洛哥</span><span class="score">—</span></div>
+      </div>
+      <div class="bracket-vs">VS</div>
+      <div class="bracket-match">
+        <div class="round-label">1/4决赛 · 7月11日</div>
+        <div class="team-row"><span class="flag">🇪🇸</span><span class="team-name">西班牙</span><span class="score">—</span></div>
+        <div class="team-row"><span class="flag">🇧🇪</span><span class="team-name">比利时</span><span class="score">—</span></div>
+      </div>
+      <div class="bracket-vs">VS</div>
+      <div class="bracket-match">
+        <div class="round-label">1/4决赛 · 7月12日 05:00</div>
+        <div class="team-row"><span class="flag">🇳🇴</span><span class="team-name">挪威</span><span class="score">—</span></div>
+        <div class="team-row"><span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span><span class="team-name">英格兰</span><span class="score">—</span></div>
+      </div>
+      <div class="bracket-vs">VS</div>
+      <div class="bracket-match">
+        <div class="round-label">1/4决赛 · 7月12日 09:00</div>
+        <div class="team-row"><span class="flag">🇦🇷</span><span class="team-name">阿根廷</span><span class="score">—</span></div>
+        <div class="team-row"><span class="flag">🇨🇭</span><span class="team-name">瑞士</span><span class="score">—</span></div>
+      </div>
+    </div>
+
+    <!-- Round of 16 recap -->
+    <div class="mt-14 reveal">
+      <h3 class="text-base font-semibold mb-4" style="color:var(--wc-gold); letter-spacing:2px; text-transform:uppercase; font-size:0.75rem;">1/8决赛回顾</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 max-w-5xl mx-auto text-sm">
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇫🇷 法国 2-0 巴拉圭</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇲🇦 摩洛哥 2-0 加拿大</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇪🇸 西班牙 2-1 葡萄牙</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇧🇪 比利时 2-1 美国</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇳🇴 挪威 2-1 巴西</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰 3-1 墨西哥</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇦🇷 阿根廷 3-2 埃及</div>
+        <div class="bg-white/[0.03] border border-white/5 rounded-lg px-3 py-2.5 text-sm">🇨🇭 瑞士 1-1（点）哥伦比亚</div>
+      </div>
+    </div>
+
+    <!-- Host nations note -->
+    <div class="mt-10 reveal">
+      <div class="inline-flex flex-wrap gap-3 justify-center">
+        <span class="bg-white/[0.04] border border-white/5 rounded-full px-4 py-1.5 text-sm">🇨🇦 加拿大 · 历史首进16强</span>
+        <span class="bg-white/[0.04] border border-white/5 rounded-full px-4 py-1.5 text-sm">🇲🇽 墨西哥 · 打破16强魔咒</span>
+        <span class="bg-white/[0.04] border border-white/5 rounded-full px-4 py-1.5 text-sm">🇺🇸 美国 · 淘汰赛首胜欧洲队</span>
+      </div>
+      <p class="mt-2 text-xs" style="color:var(--wc-text-dim);">三大东道主全部晋级淘汰赛，创历史纪录</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Top 8 Teams ===== -->
+<section class="section teams-section" id="teams">
+  <div class="section-sep"></div>
+  <div class="watermark-26 tl">26</div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Quarterfinalists</span>
+    <h2 class="section-title reveal">2026 世界杯八强巡礼</h2>
+    <p class="section-desc reveal">
+      欧洲六席、非洲一席、南美一席——八支球队向大力神杯发起最后冲刺！
+    </p>
+
+    <div class="team-grid">
+      <div class="team-card reveal" style="--delay:0s;">
+        <span class="team-flag">🇫🇷</span>
+        <div class="team-name">法国</div>
+        <div class="team-sub">卫冕冠军 · 世界排名第2</div>
+        <div class="team-stat">当家球星：<strong>姆巴佩</strong> · 本届7球<br>世界杯总进球20球，历史第二</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.08s;">
+        <span class="team-flag">🇲🇦</span>
+        <div class="team-name">摩洛哥</div>
+        <div class="team-sub">非洲雄狮 · 上届四强</div>
+        <div class="team-stat">核心：<strong>阿什拉夫</strong><br>防守坚韧，期待再创奇迹</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.16s;">
+        <span class="team-flag">🇪🇸</span>
+        <div class="team-name">西班牙</div>
+        <div class="team-sub">斗牛士军团 · 世界第3</div>
+        <div class="team-stat">新星：<strong>亚马尔</strong><br>传控足球的完美诠释</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.24s;">
+        <span class="team-flag">🇧🇪</span>
+        <div class="team-name">比利时</div>
+        <div class="team-sub">欧洲红魔 · 黄金一代</div>
+        <div class="team-stat">核心：<strong>德布劳内</strong><br>渐入佳境，经验丰富</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.32s;">
+        <span class="team-flag">🇳🇴</span>
+        <div class="team-name">挪威</div>
+        <div class="team-sub">维京战吼 · 首进八强</div>
+        <div class="team-stat">巨星：<strong>哈兰德</strong> · 7球<br>爆冷淘汰巴西创历史</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.40s;">
+        <span class="team-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+        <div class="team-name">英格兰</div>
+        <div class="team-sub">三狮军团 · 身价最高</div>
+        <div class="team-stat">核心：<strong>凯恩</strong> · 6球<br><strong>贝林厄姆</strong> · 99秒闪电双响</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.48s;">
+        <span class="team-flag">🇦🇷</span>
+        <div class="team-name">阿根廷</div>
+        <div class="team-sub">卫冕冠军 · 梅西终章</div>
+        <div class="team-stat">传奇：<strong>梅西</strong> · 8球<br>世界杯历史射手王（21球）</div>
+      </div>
+      <div class="team-card reveal" style="--delay:0.56s;">
+        <span class="team-flag">🇨🇭</span>
+        <div class="team-name">瑞士</div>
+        <div class="team-sub">瑞士军刀 · 坚韧防守</div>
+        <div class="team-stat">点球淘汰哥伦比亚<br>团队足球的典范</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Champion Prediction ===== -->
+<section class="section prediction-section" id="prediction">
+  <div class="section-sep"></div>
+  <div class="watermark-26 br">26</div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Champion Prediction</span>
+    <h2 class="section-title reveal">冠军预测</h2>
+    <p class="section-desc reveal">
+      八强逐鹿，谁能最终捧起大力神杯？点击下方球队，做出你的预测！
+    </p>
+
+    <div class="prediction-grid" id="predictionGrid">
+      <div class="prediction-card" data-team="法国"><span class="flag-icon">🇫🇷</span><div class="team-name">法国</div><div class="odds">3.20</div></div>
+      <div class="prediction-card" data-team="阿根廷"><span class="flag-icon">🇦🇷</span><div class="team-name">阿根廷</div><div class="odds">3.50</div></div>
+      <div class="prediction-card" data-team="英格兰"><span class="flag-icon">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span><div class="team-name">英格兰</div><div class="odds">4.50</div></div>
+      <div class="prediction-card" data-team="西班牙"><span class="flag-icon">🇪🇸</span><div class="team-name">西班牙</div><div class="odds">5.00</div></div>
+      <div class="prediction-card" data-team="比利时"><span class="flag-icon">🇧🇪</span><div class="team-name">比利时</div><div class="odds">8.00</div></div>
+      <div class="prediction-card" data-team="挪威"><span class="flag-icon">🇳🇴</span><div class="team-name">挪威</div><div class="odds">12.00</div></div>
+      <div class="prediction-card" data-team="摩洛哥"><span class="flag-icon">🇲🇦</span><div class="team-name">摩洛哥</div><div class="odds">15.00</div></div>
+      <div class="prediction-card" data-team="瑞士"><span class="flag-icon">🇨🇭</span><div class="team-name">瑞士</div><div class="odds">28.00</div></div>
+    </div>
+
+    <div id="predictionResult" class="mt-8 reveal" style="display:none;">
+      <div class="inline-block bg-white/[0.04] border border-white/10 rounded-2xl px-8 py-5 backdrop-blur-sm">
+        <p class="text-xs mb-1" style="color:var(--wc-text-dim); letter-spacing:2px; text-transform:uppercase;">你的预测</p>
+        <p class="text-2xl font-bold" id="predictionTeam" style="color:var(--wc-gold);"></p>
+        <p class="text-xs mt-2" style="color:var(--wc-text-dim);">期待你的预测成真 🎉</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Star Players ===== -->
+<section class="section stars-section" id="stars">
+  <div class="section-sep"></div>
+  <div class="watermark-26 tl">26</div>
+  <div class="max-w-7xl mx-auto text-center relative" style="z-index:1;">
+    <span class="section-label reveal">Star Players</span>
+    <h2 class="section-title reveal">当家球星专栏</h2>
+    <p class="section-desc reveal">
+      2026世界杯群星闪耀——老将传奇续写，新星冉冉升起，共同书写足球史诗。
+    </p>
+
+    <div class="stars-grid">
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#75aadb,#1a2a6c);">🐐</div>
+        <div class="star-name">梅西 · Lionel Messi</div>
+        <div class="star-team">🇦🇷 阿根廷 · 前锋 · 39岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">8</div><div class="lbl">进球</div></div>
+          <div class="star-stat"><div class="val">21</div><div class="lbl">世界杯总进球</div></div>
+          <div class="star-stat"><div class="val">6</div><div class="lbl">连续6届助攻</div></div>
+        </div>
+        <div class="star-footnote">世界杯历史射手王 · 连续9场世界杯破门 · 39岁仍在创造历史</div>
+      </div>
+
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#1a2a6c,#b22234);">⚡</div>
+        <div class="star-name">姆巴佩 · K. Mbappé</div>
+        <div class="star-team">🇫🇷 法国 · 前锋 · 27岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">7</div><div class="lbl">本届进球</div></div>
+          <div class="star-stat"><div class="val">20</div><div class="lbl">世界杯总进球</div></div>
+          <div class="star-stat"><div class="val">10</div><div class="lbl">淘汰赛进球</div></div>
+        </div>
+        <div class="star-footnote">世界杯历史射手榜第二 · 最年轻20场世界杯球员 · 法国新国王</div>
+      </div>
+
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#ef4444,#0a0e1a);">🦁</div>
+        <div class="star-name">哈兰德 · E. Haaland</div>
+        <div class="star-team">🇳🇴 挪威 · 前锋 · 26岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">7</div><div class="lbl">本届进球</div></div>
+          <div class="star-stat"><div class="val">16</div><div class="lbl">世预赛进球</div></div>
+          <div class="star-stat"><div class="val">🇧🇷</div><div class="lbl">淘汰巴西</div></div>
+        </div>
+        <div class="star-footnote">率队历史首进八强 · 挪威足球的黄金时代 · 下一个金球奖？</div>
+      </div>
+
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#1d4ed8,#ffffff);">🏴󠁧󠁢󠁥󠁮󠁧󠁿</div>
+        <div class="star-name">哈里·凯恩 · H. Kane</div>
+        <div class="star-team">🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰 · 前锋 · 32岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">6</div><div class="lbl">本届进球</div></div>
+          <div class="star-stat"><div class="val">8</div><div class="lbl">总助攻</div></div>
+          <div class="star-stat"><div class="val">🥇</div><div class="lbl">金靴竞争者</div></div>
+        </div>
+        <div class="star-footnote">三狮军团队长 · 英格兰历史最佳射手 · 首个重要冠军近在咫尺</div>
+      </div>
+
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#fbbf24,#1d4ed8);">⭐</div>
+        <div class="star-name">贝林厄姆 · J. Bellingham</div>
+        <div class="star-team">🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰 · 中场 · 23岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">4</div><div class="lbl">进球</div></div>
+          <div class="star-stat"><div class="val">3</div><div class="lbl">助攻</div></div>
+          <div class="star-stat"><div class="val">99</div><div class="lbl">秒双响</div></div>
+        </div>
+        <div class="star-footnote">1/8决赛99秒闪电双响 · 与哈兰德上演昔日多特双子星对决</div>
+      </div>
+
+      <div class="star-card reveal">
+        <div class="star-avatar" style="background:linear-gradient(135deg,#db2777,#f97316);">🌟</div>
+        <div class="star-name">亚马尔 · L. Yamal</div>
+        <div class="star-team">🇪🇸 西班牙 · 边锋 · 19岁</div>
+        <div class="star-stats">
+          <div class="star-stat"><div class="val">2</div><div class="lbl">进球</div></div>
+          <div class="star-stat"><div class="val">4</div><div class="lbl">助攻</div></div>
+          <div class="star-stat"><div class="val">19</div><div class="lbl">年龄</div></div>
+        </div>
+        <div class="star-footnote">西班牙超新星 · 本届最受瞩目的天才 · 未来十年的统治者</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Image Carousel ===== -->
+<section class="section carousel-section" id="carousel">
+  <div class="section-sep"></div>
+  <div class="max-w-7xl mx-auto text-center">
+    <span class="section-label reveal">Gallery</span>
+    <h2 class="section-title reveal">精彩图集</h2>
+    <p class="section-desc reveal">
+      用镜头记录2026世界杯的每一个精彩瞬间。
+    </p>
+
+    <div class="carousel-wrap reveal" id="carouselWrap">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="carousel-slide">
+          <img src="images/英格兰.jpg" alt="三狮军团" loading="lazy">
+          <div class="carousel-caption"><h3>🦁 三狮军团</h3><p>英格兰队在本届世界杯上展现出强大的攻击火力</p></div>
+        </div>
+        <div class="carousel-slide">
+          <img src="images/阿根廷.jpg" alt="潘帕斯雄鹰" loading="lazy">
+          <div class="carousel-caption"><h3>🇦🇷 潘帕斯雄鹰</h3><p>梅西率领阿根廷踏上卫冕征程，剑指大力神杯</p></div>
+        </div>
+        <div class="carousel-slide">
+          <img src="images/西班牙.jpg" alt="斗牛士军团" loading="lazy">
+          <div class="carousel-caption"><h3>🇪🇸 斗牛士军团</h3><p>西班牙传控足球华丽绽放，新星亚马尔闪耀世界</p></div>
+        </div>
+        <div class="carousel-slide">
+          <img src="images/法国.jpg" alt="高卢雄鸡" loading="lazy">
+          <div class="carousel-caption"><h3>🇫🇷 高卢雄鸡</h3><p>卫冕冠军法国势如破竹，姆巴佩冲击金靴</p></div>
+        </div>
+      </div>
+
+      <button class="carousel-btn carousel-prev" id="carouselPrev" aria-label="上一张">‹</button>
+      <button class="carousel-btn carousel-next" id="carouselNext" aria-label="下一张">›</button>
+
+      <div class="carousel-dots" id="carouselDots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-10 mb-8">
+      <div>
+        <div class="footer-brand mb-3">2026 World Cup</div>
+        <p class="footer-text">
+          本网站为2026年美加墨世界杯主题展示页面，所有赛事信息来源于公开报道，
+          仅供学习与交流使用。
+        </p>
+      </div>
+      <div>
+        <div class="footer-heading">快速导航</div>
+        <div class="flex flex-col gap-1.5">
+          <a class="footer-text hover:!text-white transition-colors" href="#intro">赛事简介</a>
+          <a class="footer-text hover:!text-white transition-colors" href="#bracket">晋级图</a>
+          <a class="footer-text hover:!text-white transition-colors" href="#teams">八强巡礼</a>
+          <a class="footer-text hover:!text-white transition-colors" href="#stars">球星专栏</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-heading">赛事信息</div>
+        <p class="footer-text">
+          FIFA World Cup 2026™<br>
+          2026.6.11 — 7.19<br>
+          美国 · 加拿大 · 墨西哥
+        </p>
+      </div>
+    </div>
+    <div class="pt-6 border-t border-white/[0.04] text-center">
+      <p class="footer-text text-xs">© 2026 世界杯主题展示网站 · 非官方页面 · 前端设计展示</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== Particles =====
+(function() {
+  const c = document.getElementById('particles');
+  if (!c) return;
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    const s = 2 + Math.random() * 4;
+    p.style.width = s + 'px'; p.style.height = s + 'px';
+    p.style.animationDuration = (12 + Math.random() * 24) + 's';
+    p.style.animationDelay = (Math.random() * 24) + 's';
+    c.appendChild(p);
+  }
+})();
+
+// ===== Navbar Scroll =====
+const navbar = document.getElementById('navbar');
+const heroBg = document.getElementById('heroBg');
+
+window.addEventListener('scroll', () => {
+  const y = window.pageYOffset;
+
+  // Navbar
+  navbar.classList.toggle('scrolled', y > 80);
+
+  // Hero parallax
+  if (heroBg && y < window.innerHeight) {
+    heroBg.style.transform = `translateY(${y * 0.25}px) scale(1.1)`;
+  }
+});
+
+// ===== Active Nav Link =====
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+function setActiveNav() {
+  let current = '';
+  sections.forEach(s => {
+    const top = s.offsetTop - 200;
+    if (window.pageYOffset >= top) current = s.getAttribute('id');
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+window.addEventListener('scroll', setActiveNav);
+
+// ===== Smooth Scroll =====
+document.querySelectorAll('.nav-link, .mobile-menu a, .hero-cta').forEach(link => {
+  link.addEventListener('click', e => {
+    const t = link.getAttribute('href');
+    if (t && t.startsWith('#')) {
+      e.preventDefault();
+      const el = document.querySelector(t);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+// ===== Mobile Menu =====
+const mobileMenu = document.getElementById('mobileMenu');
+function toggleMobile() {
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+}
+document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobile);
+document.getElementById('mobileMenuClose').addEventListener('click', toggleMobile);
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', toggleMobile));
+
+// ===== Scroll Reveal =====
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const d = entry.target.style.getPropertyValue('--delay') || '0s';
+      entry.target.style.transitionDelay = d;
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ===== Champion Prediction =====
+document.querySelectorAll('.prediction-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.prediction-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const team = card.dataset.team;
+    const resultDiv = document.getElementById('predictionResult');
+    const teamSpan = document.getElementById('predictionTeam');
+    resultDiv.style.display = 'block';
+    teamSpan.textContent = team + ' 🏆';
+    resultDiv.classList.remove('visible');
+    requestAnimationFrame(() => resultDiv.classList.add('visible'));
+  });
+});
+
+// ===== Carousel =====
+let currentSlide = 0;
+const track = document.getElementById('carouselTrack');
+const slides = track ? track.querySelectorAll('.carousel-slide') : [];
+const total = slides.length;
+const dotsContainer = document.getElementById('carouselDots');
+
+if (dotsContainer && total) {
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('button');
+    dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', '第' + (i+1) + '张');
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+  }
+}
+
+function goToSlide(i) {
+  currentSlide = i;
+  if (track) track.style.transform = 'translateX(-' + (i * 100) + '%)';
+  document.querySelectorAll('.carousel-dot').forEach((d, j) => d.classList.toggle('active', j === i));
+}
+function nextSlide() { goToSlide((currentSlide + 1) % total); }
+function prevSlide() { goToSlide((currentSlide - 1 + total) % total); }
+
+let carouselTimer = setInterval(nextSlide, 4500);
+const wrap = document.getElementById('carouselWrap');
+if (wrap) {
+  wrap.addEventListener('mouseenter', () => clearInterval(carouselTimer));
+  wrap.addEventListener('mouseleave', () => { carouselTimer = setInterval(nextSlide, 4500); });
+
+  let touchX = 0;
+  wrap.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; clearInterval(carouselTimer); }, { passive: true });
+  wrap.addEventListener('touchend', e => {
+    const d = touchX - e.changedTouches[0].screenX;
+    if (Math.abs(d) > 50) d > 0 ? nextSlide() : prevSlide();
+    carouselTimer = setInterval(nextSlide, 4500);
+  }, { passive: true });
+}
+
+document.getElementById('carouselPrev')?.addEventListener('click', prevSlide);
+document.getElementById('carouselNext')?.addEventListener('click', nextSlide);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'ArrowRight') nextSlide();
+});
+
+// ===== Console =====
+console.log('%c🏆 2026 FIFA World Cup', 'font-size:24px; font-weight:bold; color:#d4a843;');
+console.log('%c由 frontend-design 插件打造高级视觉体验', 'font-size:14px; color:#888;');
+</script>
+</body>
+</html>
